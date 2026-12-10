@@ -20,16 +20,16 @@ def sync(token):
         for s in sections:
             for m in s.get('modules',[]):
                 if not m.get('uservisible',True): continue
-                items.append(dict(id=m['id'],s=c['fullname'],t=m['name'],modified=m.get('timemodified',0)))
+                items.append(dict(id=m['id'],s=str(c['id']),t=m['name'],modified=m.get('timemodified',0)))
     try:
         a=call(token,'mod_assign_get_assignments',**{f'courseids[{i}]':c['id'] for i,c in enumerate(courses)}) if courses else {'courses':[]}
         for c in a['courses']:
             for t in c['assignments']:
-                tasks.append(dict(id=t['cmid'],s=c['fullname'],t=t['name'],due=t.get('duedate',0),done=False,modified=t.get('timemodified',0)))
+                tasks.append(dict(id=t['cmid'],s=str(c['id']),t=t['name'],due=t.get('duedate',0),done=False,modified=t.get('timemodified',0)))
     except Exception: warnings.append('No se pudieron consultar las entregas')
     try: events=call(token,'core_calendar_get_calendar_upcoming_view').get('events',[])
     except Exception: events=[]; warnings.append('Calendario no disponible')
-    return dict(courses=[c['fullname'] for c in courses],tasks=tasks,items=items,events=[dict(id=e['id'],t=e['name'],due=e.get('timestart',0),s=e.get('course',{}).get('fullname','Calendario')) for e in events],warnings=warnings)
+    return dict(courses=[dict(id=str(c['id']),name=c['fullname'],shortname=c.get('shortname','')) for c in courses],tasks=tasks,items=items,events=[dict(id=e['id'],t=e['name'],due=e.get('timestart',0),s=e.get('course',{}).get('fullname','Calendario')) for e in events],warnings=warnings)
 
 class handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
